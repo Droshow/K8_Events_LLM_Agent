@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-collector
+  namespace: k8s-events-agent
+  labels:
+    app: event-collector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: event-collector
+  template:
+    metadata:
+      labels:
+        app: event-collector
+    spec:
+      serviceAccountName: event-collector
+      containers:
+      - name: collector
+        image: python:3.11-slim
+        command:
+        - /bin/bash
+        - -c
+        - |
+          pip install --no-cache-dir \
+            kubernetes \
+            sqlalchemy \
+            psycopg2-binary \
+            clickhouse-connect \
+            python-dotenv \
+            pydantic-settings \
+            rich && \
+          python -m src.collector.main
+        envFrom:
+        - configMapRef:
+            name: k8s-events-config
+        - secretRef:
+            name: k8s-events-secrets
+        env:
+        - name: KUBECONFIG
+          value: ""  # Use in-cluster config
+        volumeMounts:
+        - name: app-code
+          mountPath: /app/src
+          readOnly: true
+        workingDirectory: /app
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: app-code
+        configMap:
+          name: app-source-code
+      restartPolicy: Always
+---
+# ConfigMap containing the application source code
+# Note: In production, use a Docker image instead
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-source-code
+  namespace: k8s-events-agent
+data:
+  # This would be populated by the deployment script
+  # For now, it's a placeholder - use Docker image in real deployment
+  placeholder: "Use 'kubectl create configmap app-source-code --from-file=src/' to populate"

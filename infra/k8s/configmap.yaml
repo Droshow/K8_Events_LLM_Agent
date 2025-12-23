@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k8s-events-config
+  namespace: k8s-events-agent
+data:
+  DATABASE_TYPE: "postgresql"
+  POSTGRES_HOST: "REPLACE_WITH_RDS_ENDPOINT"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DATABASE: "k8s_events"
+  POSTGRES_USER: "k8sevents"
+  K8S_NAMESPACE: "all"
+  COLLECTOR_INTERVAL: "60"
+  EVENT_RETENTION_DAYS: "7"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: k8s-events-secrets
+  namespace: k8s-events-agent
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "REPLACE_WITH_DB_PASSWORD"
+  OPENAI_API_KEY: "REPLACE_WITH_YOUR_OPENAI_KEY"
+  # or use: ANTHROPIC_API_KEY

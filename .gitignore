@@ -1,11 +1,12 @@
+################################
 # Python
+################################
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 build/
-develop-eggs/
 dist/
 downloads/
 eggs/
@@ -20,40 +21,80 @@ wheels/
 .installed.cfg
 *.egg
 
-# Virtual Environment
+################################
+# Virtual Environments
+################################
 venv/
 env/
 ENV/
+.env
+.env.local
 
-# IDE
+################################
+# IDE / Editor
+################################
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# Environment variables
-.env
-.env.local
-
-# AWS
-.aws/
-
-# Database
-*.db
-*.sqlite
-
-# Logs
-*.log
-logs/
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Copidock
-.copidock/
+################################
+# Logs
+################################
+*.log
+logs/
 
+################################
+# AWS
+################################
+.aws/
+*.pem
+*.key
+
+################################
+# Terraform (CRITICAL)
+################################
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+terraform.tfvars
+.terraform.lock.hcl
+tfplan
+crash.log
+
+# Terraform providers & cache
+terraform-provider-*
+modules.json
+.terraform.tfstate.lock.info
+
+################################
 # Kubernetes
+################################
 kubeconfig
 *.kubeconfig
+.kube/
+
+################################
+# Databases
+################################
+*.db
+*.sqlite
+*.sqlite3
+
+################################
+# Copidock
+################################
+.copidock/
+copidock/rehydrations/
+copidock/rehydrations/LATEST
+copidock/rehydrations/index.json
+
+################################
+# OS / Misc
+################################
+*.bak
+*.tmp

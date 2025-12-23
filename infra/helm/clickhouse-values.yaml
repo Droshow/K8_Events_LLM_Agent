@@ -1,0 +1,103 @@
+# ClickHouse Helm values for K8s Events storage
+# Deploy with: helm install clickhouse clickhouse/clickhouse -f clickhouse-values.yaml
+
+# Replica count
+replicaCount: 1
+
+# Image
+image:
+  repository: clickhouse/clickhouse-server
+  tag: "23.12"
+  pullPolicy: IfNotPresent
+
+# Service
+service:
+  type: ClusterIP
+  httpPort: 8123
+  tcpPort: 9000
+
+# Persistence
+persistence:
+  enabled: true
+  storageClass: "gp2"  # AWS EBS
+  size: 20Gi
+
+# Resources
+resources:
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+  limits:
+    memory: "2Gi"
+    cpu: "1000m"
+
+# ClickHouse configuration
+config:
+  - name: custom-config
+    data: |
+      <clickhouse>
+        <logger>
+          <level>information</level>
+        </logger>
+        <http_port>8123</http_port>
+        <tcp_port>9000</tcp_port>
+        <listen_host>::</listen_host>
+        
+        <!-- Users -->
+        <users>
+          <default>
+            <password></password>
+            <networks>
+              <ip>::/0</ip>
+            </networks>
+            <profile>default</profile>
+            <quota>default</quota>
+          </default>
+        </users>
+        
+        <!-- Profiles -->
+        <profiles>
+          <default>
+            <max_memory_usage>10000000000</max_memory_usage>
+            <use_uncompressed_cache>0</use_uncompressed_cache>
+            <load_balancing>random</load_balancing>
+          </default>
+        </profiles>
+        
+        <!-- Quotas -->
+        <quotas>
+          <default>
+            <interval>
+              <duration>3600</duration>
+              <queries>0</queries>
+              <errors>0</errors>
+              <result_rows>0</result_rows>
+              <read_rows>0</read_rows>
+              <execution_time>0</execution_time>
+            </interval>
+          </default>
+        </quotas>
+      </clickhouse>
+
+# Init database script
+initdbScripts:
+  create_schema.sql: |
+    CREATE DATABASE IF NOT EXISTS k8s_events;
+    
+    CREATE TABLE IF NOT EXISTS k8s_events.events (
+        id UInt64,
+        timestamp DateTime64(3),
+        cluster_name String,
+        namespace String,
+        resource_kind String,
+        resource_name String,
+        event_type String,
+        reason String,
+        message String,
+        first_seen DateTime64(3),
+        count UInt32,
+        INDEX idx_timestamp timestamp TYPE minmax GRANULARITY 3,
+        INDEX idx_namespace namespace TYPE set(100) GRANULARITY 1
+    ) ENGINE = MergeTree()
+    PARTITION BY toYYYYMM(timestamp)
+    ORDER BY (timestamp, namespace, resource_name);
