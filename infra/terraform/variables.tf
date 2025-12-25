@@ -13,7 +13,7 @@ variable "environment" {
 variable "cluster_name" {
   description = "EKS cluster name"
   type        = string
-  default     = "k8s-events-demo"
+  default     = "k8sevents"
 }
 
 variable "cluster_version" {

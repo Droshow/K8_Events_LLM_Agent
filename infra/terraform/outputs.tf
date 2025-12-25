@@ -48,3 +48,13 @@ output "public_subnets" {
   description = "Public subnet IDs"
   value       = module.vpc.public_subnets
 }
+
+output "ecr_repository_url" {
+  description = "ECR repository URL for event collector"
+  value       = aws_ecr_repository.event_collector.repository_url
+}
+
+output "ecr_repository_name" {
+  description = "ECR repository name"
+  value       = aws_ecr_repository.event_collector.name
+}

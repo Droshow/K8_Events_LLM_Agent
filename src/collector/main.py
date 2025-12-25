@@ -99,7 +99,7 @@ class EventCollector:
             resource_name = event.involved_object.name
             event_type = event.type
             reason = event.reason
-            message = event.message
+            message = event.message or ""  # Handle None messages
             timestamp = event.last_timestamp or event.event_time or datetime.utcnow()
             first_seen = event.first_timestamp or timestamp
             
@@ -125,7 +125,8 @@ class EventCollector:
         resource = f"{event.involved_object.kind}/{event.involved_object.name}"
         event_type = event.type
         reason = event.reason
-        message = event.message[:80] + "..." if len(event.message) > 80 else event.message
+        message = event.message or ""
+        message = message[:80] + "..." if len(message) > 80 else message
         
         # Color code by event type
         if event_type == "Warning":

@@ -5,7 +5,7 @@ metadata:
   namespace: k8s-events-agent
 data:
   DATABASE_TYPE: "postgresql"
-  POSTGRES_HOST: "REPLACE_WITH_RDS_ENDPOINT"
+  POSTGRES_HOST: "k8sevents-postgres.ctdagclf6mqj.us-east-1.rds.amazonaws.com"
   POSTGRES_PORT: "5432"
   POSTGRES_DATABASE: "k8s_events"
   POSTGRES_USER: "k8sevents"

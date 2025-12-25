@@ -81,10 +81,10 @@ resource "aws_db_instance" "postgres" {
 resource "aws_secretsmanager_secret" "db_credentials" {
   count = var.database_type == "postgresql" ? 1 : 0
   
-  name = "${var.cluster_name}-db-credentials"
+  name = "${var.cluster_name}-db-credentials-v2"
   
   tags = {
-    Name = "${var.cluster_name}-db-credentials"
+    Name = "${var.cluster_name}-db-credentials-v2"
   }
 }
 

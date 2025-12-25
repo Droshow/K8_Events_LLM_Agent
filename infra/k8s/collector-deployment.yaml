@@ -18,20 +18,8 @@ spec:
       serviceAccountName: event-collector
       containers:
       - name: collector
-        image: python:3.11-slim
-        command:
-        - /bin/bash
-        - -c
-        - |
-          pip install --no-cache-dir \
-            kubernetes \
-            sqlalchemy \
-            psycopg2-binary \
-            clickhouse-connect \
-            python-dotenv \
-            pydantic-settings \
-            rich && \
-          python -m src.collector.main
+        image: 961477247679.dkr.ecr.us-east-1.amazonaws.com/k8sevents-event-collector:latest
+        imagePullPolicy: Always
         envFrom:
         - configMapRef:
             name: k8s-events-config
@@ -40,11 +28,6 @@ spec:
         env:
         - name: KUBECONFIG
           value: ""  # Use in-cluster config
-        volumeMounts:
-        - name: app-code
-          mountPath: /app/src
-          readOnly: true
-        workingDirectory: /app
         resources:
           requests:
             memory: "256Mi"
@@ -52,20 +35,4 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "500m"
-      volumes:
-      - name: app-code
-        configMap:
-          name: app-source-code
       restartPolicy: Always
----
-# ConfigMap containing the application source code
-# Note: In production, use a Docker image instead
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: app-source-code
-  namespace: k8s-events-agent
-data:
-  # This would be populated by the deployment script
-  # For now, it's a placeholder - use Docker image in real deployment
-  placeholder: "Use 'kubectl create configmap app-source-code --from-file=src/' to populate"
